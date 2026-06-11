@@ -1,30 +1,39 @@
 name: Validate example configs
 
 # Validates the configurations in the imposter-project/examples repository
-# against the canonical schema in this repository. Runs on changes to the
-# schema/validator here, and on a weekly schedule to catch drift in the
-# examples repository (whose changes do not trigger this workflow directly).
+# against the canonical schema in this repository, using both the Python and
+# Go validators. Runs on changes to the schema/validators here, and on a weekly
+# schedule to catch drift in the examples repository (whose changes do not
+# trigger this workflow directly).
 
 on:
   push:
     branches: [ main ]
     paths:
       - 'schema/**'
+      - 'validator/**'
+      - 'cmd/**'
       - 'tools/validate_config/**'
+      - 'go.mod'
+      - 'go.sum'
       - '.github/workflows/validate-configs.yml'
   pull_request:
     paths:
       - 'schema/**'
+      - 'validator/**'
+      - 'cmd/**'
       - 'tools/validate_config/**'
+      - 'go.mod'
+      - 'go.sum'
       - '.github/workflows/validate-configs.yml'
   workflow_dispatch:
   schedule:
     - cron: '0 6 * * 1'
 
 jobs:
-  validate:
+  validate-python:
     runs-on: ubuntu-latest
-    name: Validate Imposter example configurations
+    name: Validate examples (Python)
     steps:
       - name: Checkout specification
         uses: actions/checkout@v4
@@ -45,3 +54,29 @@ jobs:
 
       - name: Validate example configurations
         run: python tools/validate_config/validate_configs.py examples
+
+  validate-go:
+    runs-on: ubuntu-latest
+    name: Validate examples (Go)
+    steps:
+      - name: Checkout specification
+        uses: actions/checkout@v4
+
+      - name: Checkout examples
+        uses: actions/checkout@v4
+        with:
+          repository: imposter-project/examples
+          # Checked out under a leading-underscore path so the Go toolchain
+          # (which ignores such directories) does not scan it during go test.
+          path: _examples
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+
+      - name: Run tests
+        run: go test ./...
+
+      - name: Validate example configurations
+        run: go run ./cmd/validate-configs -c _examples
