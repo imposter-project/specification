@@ -1,0 +1,47 @@
+name: Validate example configs
+
+# Validates the configurations in the imposter-project/examples repository
+# against the canonical schema in this repository. Runs on changes to the
+# schema/validator here, and on a weekly schedule to catch drift in the
+# examples repository (whose changes do not trigger this workflow directly).
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'schema/**'
+      - 'tools/validate_config/**'
+      - '.github/workflows/validate-configs.yml'
+  pull_request:
+    paths:
+      - 'schema/**'
+      - 'tools/validate_config/**'
+      - '.github/workflows/validate-configs.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    name: Validate Imposter example configurations
+    steps:
+      - name: Checkout specification
+        uses: actions/checkout@v4
+
+      - name: Checkout examples
+        uses: actions/checkout@v4
+        with:
+          repository: imposter-project/examples
+          path: examples
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r tools/validate_config/requirements.txt
+
+      - name: Validate example configurations
+        run: python tools/validate_config/validate_configs.py examples
