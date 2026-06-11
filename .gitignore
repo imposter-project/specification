@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Go
+/bin/
+*.test
+*.out
+
+# Editors
+.idea/
+.vscode/
