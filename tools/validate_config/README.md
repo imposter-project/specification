@@ -36,12 +36,16 @@ For example:
 # Validate configs in a checkout of the imposter-project/examples repo
 ./validate_configs.py /path/to/examples
 
-# Validate against the legacy schema instead of the current one
+# Restrict validation to a single format
+./validate_configs.py /path/to/examples --schema-type current
 ./validate_configs.py /path/to/examples --schema-type legacy
 ```
 
 The script finds all files ending in `-config.yaml` or `-config.yml` in the
-specified directory (recursively) and validates them against the schema.
+specified directory (recursively) and validates them against the schema. By
+default (`--schema-type both`) a config is considered valid if it conforms to
+either the current or the legacy format. The process exits with a non-zero
+status if any file fails validation, so it can be used directly in CI.
 
 ## Schema
 
@@ -64,7 +68,7 @@ The schema uses JSON Schema inheritance to represent the type hierarchy:
 ## Example Output
 
 ```
-Validating 69 config files against current schema...
+Validating 69 config files against both schema...
 ✓ /path/to/config1.yaml - Valid
 ✓ /path/to/config2.yaml - Valid
 ...

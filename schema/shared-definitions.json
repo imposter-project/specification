@@ -61,7 +61,15 @@
                 },
                 "statusCode": { "type": "integer" },
                 "file": { "type": "string" },
-                "staticFile": { 
+                "scriptFile": {
+                    "type": "string",
+                    "description": "Path to a script file to execute to produce the response."
+                },
+                "exampleName": {
+                    "type": "string",
+                    "description": "Name of an example defined in the OpenAPI specification to return."
+                },
+                "staticFile": {
                     "type": "string",
                     "description": "[DEPRECATED] Please use 'file' instead. This property will be removed in a future version."
                 },
@@ -77,7 +85,7 @@
                 },
                 "headers": {
                     "type": "object",
-                    "additionalProperties": { "type": "string" }
+                    "additionalProperties": { "type": ["string", "number", "boolean"] }
                 },
                 "template": { "type": "boolean" }
             },
@@ -196,6 +204,21 @@
                 }
             },
             "additionalProperties": false
+        },
+        "security": {
+            "type": "object",
+            "description": "Security/authentication configuration. May be specified at the root of a configuration or on an individual resource.",
+            "properties": {
+                "default": {
+                    "type": "string",
+                    "enum": ["Permit", "Deny"]
+                },
+                "conditions": {
+                    "type": "array",
+                    "items": { "type": "object" }
+                }
+            },
+            "additionalProperties": true
         }
     }
 } 

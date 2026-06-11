@@ -29,7 +29,7 @@
             "properties": {
                 "plugin": {
                     "type": "string",
-                    "enum": ["rest", "soap", "hbase", "openapi"]
+                    "enum": ["rest", "soap", "hbase", "openapi", "wiremock"]
                 },
                 "basePath": {
                     "type": "string"

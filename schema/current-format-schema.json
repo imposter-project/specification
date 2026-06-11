@@ -8,7 +8,7 @@
             "properties": {
                 "plugin": {
                     "type": "string",
-                    "enum": ["rest", "soap", "hbase", "openapi", "oidc-server", "swaggerui"]
+                    "enum": ["rest", "soap", "hbase", "openapi", "oidc-server", "swaggerui", "wiremock"]
                 },
                 "basePath": {
                     "type": "string"
@@ -31,9 +31,13 @@
                             { "$ref": "shared-definitions.json#/definitions/requestMatcher" },
                             {
                                 "type": "object",
-                                "required": ["response"],
                                 "properties": {
-                                    "response": { "$ref": "shared-definitions.json#/definitions/response" }
+                                    "response": { "$ref": "shared-definitions.json#/definitions/response" },
+                                    "passthrough": {
+                                        "type": "string",
+                                        "description": "Name of an upstream to forward matching requests to."
+                                    },
+                                    "security": { "$ref": "shared-definitions.json#/definitions/security" }
                                 }
                             }
                         ]
@@ -84,11 +88,32 @@
                     "description": "Plugin-specific configuration block for external plugins",
                     "additionalProperties": true
                 },
+                "upstreams": {
+                    "type": "object",
+                    "description": "Named upstream services that resources can forward requests to.",
+                    "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                            "url": { "type": "string" }
+                        },
+                        "additionalProperties": true
+                    }
+                },
+                "response": {
+                    "$ref": "shared-definitions.json#/definitions/response",
+                    "description": "Root response defaults, inherited by resources when defaultsFromRootResponse is enabled."
+                },
+                "defaultsFromRootResponse": {
+                    "type": "boolean",
+                    "description": "When true, resource responses inherit unset properties from the root response."
+                },
+                "security": { "$ref": "shared-definitions.json#/definitions/security" },
                 "validation": { "$ref": "shared-definitions.json#/definitions/validation" }
             },
             "if": {
-                "plugin": {
-                    "type": { "const": "openapi" }
+                "required": ["plugin"],
+                "properties": {
+                    "plugin": { "const": "openapi" }
                 }
             },
             "then": {
